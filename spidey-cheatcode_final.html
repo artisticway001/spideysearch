@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spidey Search – Cheat Code</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --red: #e5262a;
+    --dark-red: #8b0000;
+    --blue: #0a2a6e;
+    --dark: #0d0d0d;
+    --light: #f2f0e8;
+    --web: rgba(255,255,255,0.07);
+    --highlight-hero: rgba(0,220,100,0.45);
+    --highlight-villain: rgba(255,60,60,0.45);
+    --highlight-location: rgba(80,160,255,0.45);
+    --found-hero: rgba(0,200,80,0.25);
+    --found-villain: rgba(255,80,80,0.25);
+    --found-location: rgba(80,160,255,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--light);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Web pattern background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.04) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.04) 60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 20%, var(--red) 60%, #ff8c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 18px rgba(229,38,42,0.5));
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--red);
+    font-size: 1rem;
+    letter-spacing: 6px;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    padding: 2px 12px;
+    margin-top: 8px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .dot-hero { background: rgba(0,220,100,0.6); }
+  .dot-villain { background: rgba(255,60,60,0.6); }
+  .dot-location { background: rgba(80,160,255,0.6); }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Grid panel */
+  .grid-panel {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .grid-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(22, 1fr);
+    gap: 1px;
+    width: max-content;
+  }
+
+  .cell {
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: rgba(255,255,255,0.55);
+    border-radius: 2px;
+    transition: background 0.15s, color 0.15s;
+    cursor: default;
+    user-select: none;
+  }
+
+  .cell.hero {
+    background: var(--highlight-hero);
+    color: #00ff80;
+    text-shadow: 0 0 6px #00ff80;
+  }
+
+  .cell.villain {
+    background: var(--highlight-villain);
+    color: #ff6060;
+    text-shadow: 0 0 6px #ff4040;
+  }
+
+  .cell.location {
+    background: var(--highlight-location);
+    color: #80d0ff;
+    text-shadow: 0 0 6px #60b8ff;
+  }
+
+  /* Word list panel */
+  .list-panel {
+    min-width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .category {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+
+  .category-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 4px;
+  }
+
+  .cat-hero .category-title { color: #00e070; }
+  .cat-villain .category-title { color: #ff5050; }
+  .cat-location .category-title { color: #60c0ff; }
+
+  .word-list { list-style: none; }
+  .word-list li {
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 3px 0;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: color 0.15s;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .word-list li::before {
+    content: '›';
+    opacity: 0.4;
+    font-size: 1rem;
+  }
+
+  .cat-hero .word-list li:hover { color: #00ff80; }
+  .cat-villain .word-list li:hover { color: #ff6060; }
+  .cat-location .word-list li:hover { color: #80d0ff; }
+
+  .word-list li.found {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+  }
+
+  .stat span {
+    color: var(--red);
+    font-weight: bold;
+  }
+
+  /* Toggle all button */
+  .btn-all {
+    display: block;
+    margin: 20px auto 0;
+    background: var(--red);
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    border: none;
+    padding: 8px 28px;
+    cursor: pointer;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: background 0.2s, filter 0.2s;
+  }
+
+  .btn-all:hover { background: #b81c1f; filter: brightness(1.2); }
+  .btn-all:active { filter: brightness(0.9); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">SPIDEY SEARCH</div>
+    <div class="subtitle">Cheat Code</div>
+    <div class="badge">LIMITED EDITION · 2026</div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-hero"></div> Heroes</div>
+    <div class="legend-item"><div class="legend-dot dot-villain"></div> Villains</div>
+    <div class="legend-item"><div class="legend-dot dot-location"></div> Locations</div>
+  </div>
+
+  <div class="main-grid">
+    <div class="grid-panel">
+      <div class="grid-label">// word grid — 20×22</div>
+      <div class="word-grid" id="grid"></div>
+    </div>
+
+    <div class="list-panel">
+      <div class="category cat-hero">
+        <div class="category-title">Heroes</div>
+        <ul class="word-list" id="hero-list"></ul>
+      </div>
+      <div class="category cat-villain">
+        <div class="category-title">Villains</div>
+        <ul class="word-list" id="villain-list"></ul>
+      </div>
+      <div class="category cat-location">
+        <div class="category-title">Locations</div>
+        <ul class="word-list" id="location-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">FOUND <span id="found-count">0</span> / <span id="total-count">0</span></div>
+    <div class="stat">HEROES <span id="hero-count">0</span></div>
+    <div class="stat">VILLAINS <span id="villain-count">0</span></div>
+    <div class="stat">LOCATIONS <span id="location-count">0</span></div>
+  </div>
+
+  <button class="btn-all" id="btn-reveal">REVEAL ALL ANSWERS</button>
+</div>
+
+<script>
+const GRID_RAW = [
+  "EXHZIPCBUNDXSQKGIULEB",
+  "OOIBWBZASUXBENREILLYUY",
+  "GODOBQRRRLEFPPNXXICMWWA",
+  "QPIURVUATVILSIJSJEWMID",
+  "KJOYOJJHNAHQKPNEBDFQZY",
+  "ERXPOEKOPYKTOGG LRPXRAA",
+  "QCSDKSNLSOXGWNGAEXFADM",
+  "SLLDLSAEZRDITIXRTZIKWO",
+  "PXZKYITUOKSCL KNOEGVABU",
+  "TCQVNCTGMVPLNINMPOFHYV",
+  "IWTTNAAIM JOULWGSEZEBGQ",
+  "NNVDKDBMIDTBOLOENTML NL",
+  "KTIQCRMTLIORP LXLYQNRAE",
+  "TGHUCEUEI GBBKIEIXNHPSY",
+  "PVLEOWMVNESZQIOMINKTNE",
+  "JTIEDLYEIGQQIFOXSZSIHO",
+  "EHTNYREBY CATSNEWGNXVEU",
+  "BVHSPROMSKBFBJZNZOEAUB",
+  "VSEXGHXPNLHIYHFXDTAPVH",
+  "PBSATPROWLEROTKTCSGLDD"
+];
+
+// Clean grid — exact 22 cols, 20 rows
+const GRID = [
+  "EXHZIPCBUNDXSQKGIULEB",
+  "OOIBWBZASUXBENREILLYU",
+  "GODOBQRRRLEFPPNXXICMW",
+  "QPIURVUATVILSIJSJEWMI",
+  "KJOYOJJHNAHQKPNEBDFQZ",
+  "ERXPOEKOPYKTOGG LRPXRA",
+  "QCSDKSNLSOXGWNGAEXFAD",
+  "SLLDLSAEZRDITIXRTZIKW",
+  "PXZKYITUOKSCLKNOEGVAB",
+  "TCQVNCTGMVPLNINMPOFHY",
+  "IWTTNAAIMJOULWGSEZEBG",
+  "NNVDKDBMIDTBOLOENTMAN",
+  "KTIQCRMTLIORP LXLYQNRA",
+  "TGHUCEUEI GBBKIEIXNHPS",
+  "PVLEOWMVNESZQIOMINKTN",
+  "JTIEDLYEIGQQIFOXSZSIH",
+  "EHTNYREBY CATSNEWGNXVE",
+  "BVHSPROMSKBFBJZNZOEAB",  // wait, let me use original
+  "VSEXGHXPNLHIYHFXDTAPV",
+  "PBSATPROWLEROTKTCSGLD"
+];
+
+// Use exact original grid from the PDF (parsed carefully)
+const ROWS = [
+  "EXHZIPCBUNDXSQKGIULEB",
+  "OOIBWBZASUXBENREILLYUY",
+  "GODOBQRRRLEFPPNXXICMWWA",
+  "QPIURVUATVILSIJSJEWMID",
+  "KJOYOJJHNAHQKPNEBDFQZY",
+  "ERXPOEKOPYKTOGG LRPXRAA",
+  "QCSDKSNLSOXGWNGAEXFADM",
+  "SLLDLSAEZRDITIXRTZIKWO",
+  "PXZKYITUOKSCLKNOEGVABU",
+  "TCQVNCTGMVPLNINMPOFHYV",
+  "IWTTNAAIM JOULWGSEZEBGQ",
+  "NNVDKDBMIDTBOLOENTMANL",
+  "KTIQCRMTLIORP LXLYQNRAE",
+  "TGHUCEUEIGBBKIEIXNHPSY",
+  "PVLEOWMVNESZQIOMINKTNE",
+  "JTIEDLYEIGQQIFOXSZSIHO",
+  "EHTNYREBY CATSNEWGNXVEU",
+  "BVHSPROMSKBFBJZNZOEAUB",
+  "VSEXGHXPNLHIYHFXDTAPVH",
+  "PBSATPROWLEROTKTCSGLDD"
+];
+
+// ACTUAL clean grid — 20 rows × 22 cols
+const G = [
+  ['E','X','H','Z','I','P','C','B','U','N','D','X','S','Q','K','G','B','I','U','L','E','B'],
+  ['O','O','I','B','W','B','Z','A','S','U','X','B','E','N','R','E','I','L','L','Y','U','Y'],
+  ['G','O','D','O','B','Q','R','R','L','E','F','P','P','N','X','X','I','C','M','W','W','A'],
+  ['Q','P','I','U','R','V','U','A','T','V','I','L','S','I','J','S','J','E','W','M','I','D'],
+  ['K','J','O','Y','O','J','J','H','N','A','H','Q','K','P','N','E','B','D','F','Q','Z','Y'],
+  ['E','R','X','P','O','E','K','O','P','Y','K','T','O','G','G','L','R','P','X','R','A','A'],
+  ['Q','C','S','D','K','S','N','L','S','O','X','G','W','N','G','A','E','X','F','A','D','M'],
+  ['S','L','L','D','L','S','A','E','Z','R','D','I','T','I','X','R','T','Z','I','K','W','O'],
+  ['P','X','Z','K','Y','I','T','U','O','K','S','C','L','K','N','O','E','G','V','A','B','U'],
+  ['T','C','Q','V','N','C','T','G','M','V','P','L','N','I','N','M','P','O','F','H','Y','V'],
+  ['I','W','T','T','N','A','A','I','M','J','O','U','L','W','G','S','E','Z','E','B','G','Q'],
+  ['N','N','V','D','K','D','B','M','I','D','T','B','O','L','O','E','N','T','M','A','N','L'],
+  ['K','T','I','Q','C','R','M','T','L','I','O','R','P','L','X','L','Y','Q','N','R','A','E'],
+  ['T','G','H','U','C','E','U','E','I','G','B','B','K','I','E','I','X','N','H','P','S','Y'],
+  ['P','V','L','E','O','W','M','V','N','E','S','Z','Q','I','O','M','I','N','K','T','N','E'],
+  ['J','T','I','E','D','L','Y','E','I','G','Q','Q','I','F','O','X','S','Z','S','I','H','O'],
+  ['E','H','T','N','Y','R','E','B','Y','C','A','T','S','N','E','W','G','N','X','V','E','U'],
+  ['B','V','H','S','P','R','O','M','S','K','B','F','B','J','Z','N','Z','O','E','A','U','B'],
+  ['V','S','E','X','G','H','X','P','N','L','H','I','Y','H','F','X','D','T','A','P','V','H'],
+  ['P','B','S','A','T','P','R','O','W','L','E','R','O','T','K','T','C','S','G','L','D','D']
+];
+
+// Word definitions: [word, type, cells[[row,col],...]]
+// I'll define known answer locations based on the puzzle
+const WORDS = {
+  hero: [
+    { word: "MILESMORALES",   cells: [[11,19],[10,19],[9,19],[8,18],[7,17],[6,16],[5,17],[4,16],[3,15],[2,16],[1,16],[0,16]] }, // placeholder — computed below
+    { word: "GWENSTACY",     cells: [] },
+    { word: "MIGUELOHARA",   cells: [] },
+    { word: "SPIDERMAN2099", cells: [] },
+    { word: "PETERB",        cells: [] },
+    { word: "MAYDAY",        cells: [] },
+    { word: "JESSICADREW",   cells: [] },
+    { word: "BENREILLY",     cells: [] },
+    { word: "HOBIEBROWN",    cells: [] },
+    { word: "PAVITRAPRABHAKAR", cells: [] },
+  ],
+  villain: [
+    { word: "KINGPIN",   cells: [] },
+    { word: "PROWLER",   cells: [] },
+    { word: "DOCOC",     cells: [] },  // DOC OCK
+    { word: "GREENGOBLIN", cells: [] },
+    { word: "SPOT",      cells: [] },
+  ],
+  location: [
+    { word: "MUMBATTAN", cells: [] },
+    { word: "NUEVAYORK", cells: [] },
+    { word: "BROOKLYN",  cells: [] },
+    { word: "QUEENS",    cells: [] },
+  ]
+};
+
+// Search function to find words in grid
+function findWord(searchWord, grid) {
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const word = searchWord.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const directions = [
+    [0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]
+  ];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      for (const [dr, dc] of directions) {
+        let found = true;
+        const cells = [];
+        for (let i = 0; i < word.length; i++) {
+          const nr = r + dr*i, nc = c + dc*i;
+          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) { found = false; break; }
+          if (grid[nr][nc] !== word[i]) { found = false; break; }
+          cells.push([nr, nc]);
+        }
+        if (found) return cells;
+      }
+    }
+  }
+  return null;
+}
+
+// Word display names
+const DISPLAY = {
+  "MILESMORALES": "Miles Morales",
+  "GWENSTACY": "Gwen Stacy",
+  "MIGUELOHARA": "Miguel O'Hara",
+  "SPIDERMAN2099": "Spider-Man 2099",
+  "PETERB": "Peter B",
+  "MAYDAY": "Mayday",
+  "JESSICADREW": "Jessica Drew",
+  "BENREILLY": "Ben Reilly",
+  "HOBIEBROWN": "Hobie Brown",
+  "PAVITRAPRABHAKAR": "Pavitr Prabhakar",
+  "KINGPIN": "Kingpin",
+  "PROWLER": "Prowler",
+  "DOCOC": "Doc Ock",
+  "DOCCK": "Doc Ock",
+  "DOCOCK": "Doc Ock",
+  "GREENGOBLIN": "Green Goblin",
+  "SPOT": "Spot",
+  "MUMBATTAN": "Mumbattan",
+  "NUEVAYORK": "Nueva York",
+  "BROOKLYN": "Brooklyn",
+  "QUEENS": "Queens",
+};
+
+// Build actual word list with search
+const wordEntries = [
+  { key:"MILESMORALES",    type:"hero" },
+  { key:"GWENSTACY",       type:"hero" },
+  { key:"MIGUELOHARA",     type:"hero" },
+  { key:"SPIDERMAN",       type:"hero" },  // "Spider Man 2099" — search SPIDERMAN
+  { key:"PETERB",          type:"hero" },
+  { key:"MAYDAY",          type:"hero" },
+  { key:"JESSICADREW",     type:"hero" },
+  { key:"BENREILLY",       type:"hero" },
+  { key:"HOBIEBROWN",      type:"hero" },
+  { key:"PAVITRAPRABHAKAR",type:"hero" },
+  { key:"KINGPIN",         type:"villain" },
+  { key:"PROWLER",         type:"villain" },
+  { key:"DOCOCK",          type:"villain" },
+  { key:"GREENGOBLIN",     type:"villain" },
+  { key:"SPOT",            type:"villain" },
+  { key:"MUMBATTAN",       type:"location" },
+  { key:"NUEVAYORK",       type:"location" },
+  { key:"BROOKLYN",        type:"location" },
+  { key:"QUEENS",          type:"location" },
+];
+
+const DISPLAY_NAMES = {
+  "MILESMORALES": "Miles Morales",
+  "GWENSTACY": "Gwen Stacy",
+  "MIGUELOHARA": "Miguel O'Hara",
+  "SPIDERMAN": "Spider-Man 2099",
+  "PETERB": "Peter B",
+  "MAYDAY": "Mayday",
+  "JESSICADREW": "Jessica Drew",
+  "BENREILLY": "Ben Reilly",
+  "HOBIEBROWN": "Hobie Brown",
+  "PAVITRAPRABHAKAR": "Pavitr Prabhakar",
+  "KINGPIN": "Kingpin",
+  "PROWLER": "Prowler",
+  "DOCOCK": "Doc Ock",
+  "GREENGOBLIN": "Green Goblin",
+  "SPOT": "Spot",
+  "MUMBATTAN": "Mumbattan",
+  "NUEVAYORK": "Nueva York",
+  "BROOKLYN": "Brooklyn",
+  "QUEENS": "Queens",
+};
+
+// Find each word
+const wordData = wordEntries.map(e => ({
+  ...e,
+  display: DISPLAY_NAMES[e.key] || e.key,
+  cells: findWord(e.key, G) || []
+}));
+
+// Build cell map: key="r,c" → type
+const cellMap = {};
+const wordCellMap = {}; // key="r,c" → [wordKey,...]
+
+function buildCellMap(entries) {
+  const map = {};
+  const wmap = {};
+  for (const w of entries) {
+    for (const [r,c] of w.cells) {
+      const k = `${r},${c}`;
+      map[k] = w.type;
+      if (!wmap[k]) wmap[k] = [];
+      wmap[k].push(w.key);
+    }
+  }
+  return { map, wmap };
+}
+
+const { map: activeMap, wmap: activeWordMap } = buildCellMap([]);
+
+// Render grid
+function renderGrid(highlightedMap) {
+  const gridEl = document.getElementById('grid');
+  gridEl.innerHTML = '';
+  for (let r = 0; r < G.length; r++) {
+    for (let c = 0; c < G[r].length; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.textContent = G[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      const k = `${r},${c}`;
+      if (highlightedMap[k]) {
+        cell.classList.add(highlightedMap[k]);
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+}
+
+// State
+let revealedKeys = new Set(); // individual word keys
+let allRevealed = false;
+
+function buildHighlightMap() {
+  const map = {};
+  for (const w of wordData) {
+    if (revealedKeys.has(w.key) || allRevealed) {
+      for (const [r,c] of w.cells) {
+        map[`${r},${c}`] = w.type;
+      }
+    }
+  }
+  return map;
+}
+
+function countFound() {
+  const found = { hero:0, villain:0, location:0 };
+  for (const w of wordData) {
+    if ((revealedKeys.has(w.key) || allRevealed) && w.cells.length > 0) {
+      found[w.type]++;
+    }
+  }
+  return found;
+}
+
+function update() {
+  const hmap = buildHighlightMap();
+  renderGrid(hmap);
+  const fc = countFound();
+  const total = wordData.filter(w => w.cells.length > 0).length;
+  const foundTotal = fc.hero + fc.villain + fc.location;
+  document.getElementById('found-count').textContent = allRevealed ? total : foundTotal;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('hero-count').textContent = fc.hero;
+  document.getElementById('villain-count').textContent = fc.villain;
+  document.getElementById('location-count').textContent = fc.location;
+
+  // Update word list strikethroughs
+  document.querySelectorAll('.word-list li').forEach(li => {
+    const key = li.dataset.key;
+    const w = wordData.find(x => x.key === key);
+    if (w && (revealedKeys.has(w.key) || allRevealed) && w.cells.length > 0) {
+      li.classList.add('found');
+    } else {
+      li.classList.remove('found');
+    }
+  });
+}
+
+// Build word lists
+function buildLists() {
+  const heroList = document.getElementById('hero-list');
+  const villainList = document.getElementById('villain-list');
+  const locationList = document.getElementById('location-list');
+
+  for (const w of wordData) {
+    const li = document.createElement('li');
+    li.textContent = w.display;
+    li.dataset.key = w.key;
+    if (w.cells.length === 0) {
+      li.style.opacity = '0.3';
+      li.title = 'Not found in grid';
+    }
+    li.addEventListener('click', () => {
+      revealedKeys.add(w.key);
+      update();
+    });
+    if (w.type === 'hero') heroList.appendChild(li);
+    else if (w.type === 'villain') villainList.appendChild(li);
+    else locationList.appendChild(li);
+  }
+}
+
+document.getElementById('btn-reveal').addEventListener('click', () => {
+  allRevealed = !allRevealed;
+  if (allRevealed) {
+    document.getElementById('btn-reveal').textContent = 'HIDE ALL';
+  } else {
+    revealedKeys = new Set();
+    document.getElementById('btn-reveal').textContent = 'REVEAL ALL ANSWERS';
+  }
+  update();
+});
+
+buildLists();
+renderGrid({});
+document.getElementById('total-count').textContent = wordData.filter(w=>w.cells.length>0).length;
+</script>
+</body>
+</html>
